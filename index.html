@@ -1,0 +1,238 @@
+import React, { useState, useEffect } from 'react';
+import { Moon, Check, BookOpen, Star, Info, ChevronDown, ChevronUp, Share2 } from 'lucide-react';
+
+const QuranScheduleApp = () => {
+  // Quran Juz Data - Standard 30 Day Division
+  const initialSchedule = [
+    { day: 1, juz: "Juz 1", surahs: "Al-Fatiha 1 – Al-Baqarah 141" },
+    { day: 2, juz: "Juz 2", surahs: "Al-Baqarah 142 – Al-Baqarah 252" },
+    { day: 3, juz: "Juz 3", surahs: "Al-Baqarah 253 – Al-Imran 92" },
+    { day: 4, juz: "Juz 4", surahs: "Al-Imran 93 – An-Nisa 23" },
+    { day: 5, juz: "Juz 5", surahs: "An-Nisa 24 – An-Nisa 147" },
+    { day: 6, juz: "Juz 6", surahs: "An-Nisa 148 – Al-Ma'idah 81" },
+    { day: 7, juz: "Juz 7", surahs: "Al-Ma'idah 82 – Al-An'am 110" },
+    { day: 8, juz: "Juz 8", surahs: "Al-An'am 111 – Al-A'raf 87" },
+    { day: 9, juz: "Juz 9", surahs: "Al-A'raf 88 – Al-Anfal 40" },
+    { day: 10, juz: "Juz 10", surahs: "Al-Anfal 41 – At-Taubah 92" },
+    { day: 11, juz: "Juz 11", surahs: "At-Taubah 93 – Hud 5" },
+    { day: 12, juz: "Juz 12", surahs: "Hud 6 – Yusuf 52" },
+    { day: 13, juz: "Juz 13", surahs: "Yusuf 53 – Ibrahim 52" },
+    { day: 14, juz: "Juz 14", surahs: "Al-Hijr 1 – An-Nahl 128" },
+    { day: 15, juz: "Juz 15", surahs: "Al-Isra 1 – Al-Kahf 74" },
+    { day: 16, juz: "Juz 16", surahs: "Al-Kahf 75 – Ta-Ha 135" },
+    { day: 17, juz: "Juz 17", surahs: "Al-Anbiya 1 – Al-Hajj 78" },
+    { day: 18, juz: "Juz 18", surahs: "Al-Mu'minun 1 – Al-Furqan 20" },
+    { day: 19, juz: "Juz 19", surahs: "Al-Furqan 21 – An-Naml 55" },
+    { day: 20, juz: "Juz 20", surahs: "An-Naml 56 – Al-Ankabut 45" },
+    { day: 21, juz: "Juz 21", surahs: "Al-Ankabut 46 – Al-Azhab 30" },
+    { day: 22, juz: "Juz 22", surahs: "Al-Azhab 31 – Ya-Sin 27" },
+    { day: 23, juz: "Juz 23", surahs: "Ya-Sin 28 – Az-Zumar 31" },
+    { day: 24, juz: "Juz 24", surahs: "Az-Zumar 32 – Fussilat 46" },
+    { day: 25, juz: "Juz 25", surahs: "Fussilat 47 – Al-Jathiya 37" },
+    { day: 26, juz: "Juz 26", surahs: "Al-Ahqaf 1 – Az-Zariyat 30" },
+    { day: 27, juz: "Juz 27", surahs: "Az-Zariyat 31 – Al-Hadid 29" },
+    { day: 28, juz: "Juz 28", surahs: "Al-Mujadila 1 – At-Tahrim 12" },
+    { day: 29, juz: "Juz 29", surahs: "Al-Mulk 1 – Al-Mursalat 50" },
+    { day: 30, juz: "Juz 30", surahs: "An-Naba 1 – An-Nas 6" },
+  ];
+
+  // Initialize state from localStorage or defaults
+  const [schedule, setSchedule] = useState(() => {
+    try {
+      const saved = localStorage.getItem('quranSchedule2026');
+      if (saved) {
+        return JSON.parse(saved);
+      }
+    } catch (e) {
+      console.error("Failed to load from local storage");
+    }
+    // Add 'completed' flag to initial data
+    return initialSchedule.map(day => ({ ...day, completed: false }));
+  });
+
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [expandedDay, setExpandedDay] = useState(null);
+
+  // Update localStorage whenever schedule changes
+  useEffect(() => {
+    localStorage.setItem('quranSchedule2026', JSON.stringify(schedule));
+  }, [schedule]);
+
+  const toggleDay = (dayNum) => {
+    setSchedule(prev => prev.map(item => 
+      item.day === dayNum ? { ...item, completed: !item.completed } : item
+    ));
+  };
+
+  const resetProgress = () => {
+    setSchedule(initialSchedule.map(day => ({ ...day, completed: false })));
+    setShowResetConfirm(false);
+  };
+
+  const completedCount = schedule.filter(d => d.completed).length;
+  const progressPercentage = (completedCount / 30) * 100;
+
+  return (
+    <div className="min-h-screen bg-emerald-950 text-emerald-50 font-sans selection:bg-amber-500 selection:text-white relative overflow-hidden">
+      
+      {/* Background Decorative Pattern (CSS Only) */}
+      <div className="absolute inset-0 opacity-5 pointer-events-none" 
+           style={{
+             backgroundImage: `radial-gradient(circle at 2px 2px, rgba(255,255,255,0.15) 1px, transparent 0)`,
+             backgroundSize: '24px 24px'
+           }}>
+      </div>
+      
+      {/* Decorative Top Arch Overlay */}
+      <div className="absolute top-0 left-0 w-full h-64 bg-gradient-to-b from-emerald-900/50 to-transparent pointer-events-none"></div>
+
+      <div className="max-w-3xl mx-auto px-4 py-8 relative z-10">
+        
+        {/* Header Section */}
+        <header className="text-center mb-10">
+          <div className="inline-block p-4 mb-4 rounded-full bg-emerald-900/50 border border-emerald-700/50 shadow-lg backdrop-blur-sm">
+            <Moon className="w-8 h-8 text-amber-400" fill="currentColor" />
+          </div>
+          
+          <h1 className="text-4xl md:text-5xl mb-4 text-amber-300 drop-shadow-md" style={{ fontFamily: 'serif' }}>
+            بسم الله الرحمن الرحيم
+          </h1>
+          
+          <p className="text-emerald-200/80 italic text-sm mb-6 font-medium tracking-wide">
+            Bismillah, Ar Rahman, Ir Rahmin
+          </p>
+          
+          <div className="bg-emerald-900/60 backdrop-blur-md rounded-2xl p-6 border border-emerald-700 shadow-xl">
+            <h2 className="text-2xl font-bold text-white mb-2">Quran 30 Day Schedule</h2>
+            <p className="text-emerald-300 mb-4">Ramadan 2026 Goal</p>
+            
+            {/* Progress Bar */}
+            <div className="w-full bg-emerald-950 rounded-full h-4 mb-2 border border-emerald-800 relative overflow-hidden">
+              <div 
+                className="bg-gradient-to-r from-amber-500 to-amber-300 h-4 rounded-full transition-all duration-700 ease-out flex items-center justify-end pr-1"
+                style={{ width: `${progressPercentage}%` }}
+              >
+                {progressPercentage > 5 && <div className="h-full w-1 bg-white/30 rounded-full animate-pulse mr-1"></div>}
+              </div>
+            </div>
+            <div className="flex justify-between text-xs text-emerald-400 font-medium">
+              <span>{completedCount} Completed</span>
+              <span>{30 - completedCount} Remaining</span>
+            </div>
+          </div>
+        </header>
+
+        {/* Schedule List */}
+        <div className="space-y-3">
+          {schedule.map((item) => (
+            <div 
+              key={item.day}
+              className={`
+                group relative overflow-hidden rounded-xl border transition-all duration-300 ease-in-out
+                ${item.completed 
+                  ? 'bg-emerald-900/40 border-emerald-800 opacity-90' 
+                  : 'bg-emerald-900/80 border-emerald-700 hover:border-amber-500/50 hover:bg-emerald-800'}
+              `}
+            >
+              {/* Card Content */}
+              <div className="p-4 flex items-center justify-between cursor-pointer" onClick={() => toggleDay(item.day)}>
+                <div className="flex items-center gap-4">
+                  {/* Day Number Badge */}
+                  <div className={`
+                    w-12 h-12 rounded-lg flex flex-col items-center justify-center font-bold text-lg border
+                    ${item.completed 
+                      ? 'bg-emerald-950/50 text-emerald-500 border-emerald-900' 
+                      : 'bg-emerald-950 text-amber-400 border-emerald-800 shadow-inner'}
+                  `}>
+                    <span className="text-[10px] uppercase tracking-wider opacity-70 leading-none">Day</span>
+                    <span className="leading-none">{item.day}</span>
+                  </div>
+                  
+                  {/* Text Details */}
+                  <div>
+                    <h3 className={`font-semibold text-lg ${item.completed ? 'text-emerald-400 line-through decoration-emerald-600' : 'text-white'}`}>
+                      {item.juz}
+                    </h3>
+                    <p className={`text-sm ${item.completed ? 'text-emerald-600' : 'text-emerald-300'}`}>
+                      {item.surahs}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-3">
+                  {/* Checkbox Custom UI */}
+                  <div className={`
+                    w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all duration-300
+                    ${item.completed 
+                      ? 'bg-amber-500 border-amber-500 scale-110 shadow-[0_0_15px_rgba(245,158,11,0.4)]' 
+                      : 'border-emerald-600 group-hover:border-amber-400/50 bg-emerald-950/30'}
+                  `}>
+                    {item.completed && <Check className="w-5 h-5 text-emerald-950" strokeWidth={3} />}
+                  </div>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        {/* Reset Action */}
+        <div className="mt-12 text-center pb-8">
+           {!showResetConfirm ? (
+            <button 
+              onClick={() => setShowResetConfirm(true)}
+              className="text-emerald-500 hover:text-emerald-300 text-sm font-medium transition-colors"
+            >
+              Reset All Progress
+            </button>
+           ) : (
+             <div className="bg-emerald-900/90 p-4 rounded-xl border border-red-900/50 inline-block animate-in fade-in slide-in-from-bottom-2">
+               <p className="text-emerald-100 mb-3 text-sm">Are you sure you want to clear your schedule?</p>
+               <div className="flex gap-2 justify-center">
+                 <button 
+                   onClick={() => setShowResetConfirm(false)}
+                   className="px-4 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-emerald-100 text-xs font-semibold"
+                 >
+                   Cancel
+                 </button>
+                 <button 
+                   onClick={resetProgress}
+                   className="px-4 py-1.5 rounded-lg bg-red-900 hover:bg-red-800 text-red-100 text-xs font-semibold"
+                 >
+                   Confirm Reset
+                 </button>
+               </div>
+             </div>
+           )}
+        </div>
+
+        {/* Footer Credit */}
+        <footer className="mt-8 pt-8 border-t border-emerald-900 text-center pb-12">
+           <div className="flex justify-center mb-4">
+             <div className="w-16 h-1 bg-gradient-to-r from-transparent via-amber-500/50 to-transparent rounded-full"></div>
+           </div>
+           
+           <div className="bg-emerald-950/50 rounded-2xl p-6 border border-emerald-800/50 backdrop-blur-sm max-w-lg mx-auto shadow-lg">
+             <div className="flex justify-center mb-3">
+               <BookOpen className="w-6 h-6 text-amber-500 opacity-80" />
+             </div>
+             <p className="text-emerald-400 text-sm font-light leading-relaxed mb-2">
+               May this schedule aid you in your journey through the Holy Quran.
+             </p>
+             <div className="h-px bg-emerald-900 w-1/2 mx-auto my-3"></div>
+             <p className="text-emerald-300 text-xs font-medium tracking-wide">
+               This app was developed and compiled by<br/>
+               <span className="text-amber-400/90 font-bold block mt-1 text-sm">Zaid Adib Ansari</span>
+               <span className="text-emerald-500 block mt-1 font-serif">The Balanced Middle Path Academy, LLC</span>
+             </p>
+           </div>
+           <p className="text-emerald-700 text-[10px] mt-6">
+             © 2026 The Balanced Middle Path Academy, LLC
+           </p>
+        </footer>
+
+      </div>
+    </div>
+  );
+};
+
+export default QuranScheduleApp;
